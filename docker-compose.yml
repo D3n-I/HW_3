@@ -1,0 +1,21 @@
+services:
+  airflow:
+    build: .
+    command: standalone
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__PARALLELISM: "6"
+      AIRFLOW__CORE__MAX_ACTIVE_TASKS_PER_DAG: "6"
+      SPARK_LOCAL_IP: "127.0.0.1"
+      PYSPARK_SUBMIT_ARGS: "--master local[2] --conf spark.ui.enabled=false pyspark-shell"
+    volumes:
+      - airflow_home:/opt/airflow
+      - ./dags:/opt/airflow/dags:ro
+      - ./data/raw:/opt/airflow/data/raw:ro
+      - ./data/results:/opt/airflow/data/results
+
+volumes:
+  airflow_home:
